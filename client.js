@@ -298,6 +298,15 @@ window.__ModuleLoader__.load({
     function normalizeImagePath(raw) {
       var value = (raw || '').trim();
       if (!value) return null;
+      // Accept a full Markdown image link, e.g. ![alt](<path>) or ![](path).
+      // Angle brackets keep paths with spaces intact; the bare-path branch
+      // stays for the original ```image fence syntax.
+      var link = value.match(/!\[[^\]]*\]\((?:<([^>]*)>|([^)]*))\)/);
+      if (link) value = (link[1] !== undefined ? link[1] : link[2]).trim();
+      else {
+        var bare = value.match(/^\((?:<([^>]*)>|([^)]*)\))$/);
+        if (bare) value = (bare[1] !== undefined ? bare[1] : bare[2]).trim();
+      }
       // Strip a surrounding sentence or quotes if the agent wrapped the path.
       var quoted = value.match(/^["'`](.+)["'`]$/s);
       if (quoted) value = quoted[1].trim();
